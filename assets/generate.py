@@ -4,8 +4,8 @@
     pip install fonttools brotli
     python3 assets/generate.py        # rewrites assets/*.svg
 
-Art is drawn with monospace glyphs on a character grid, in the @balijepallipavan
-"Cyanotype" palette. Fonts (assets/fonts, SIL OFL) are subset and embedded in each SVG,
+Art is drawn with monospace glyphs on a character grid, in the balijepallipavan
+palette (D:/bunnybethinking/design-system/project/tokens.json). Fonts (assets/fonts, SIL OFL) are subset and embedded in each SVG,
 so GitHub shows real type and the ASCII stays aligned on every machine.
 """
 import base64
@@ -21,8 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BRAND = "@balijepallipavan"
 
 # palette (design-system tokens)
-BG, SURFACE, INK, INK_MUTED = "#E8EDF2", "#F3F6F9", "#10243F", "#46566E"
-COBALT, MIST, BORDER = "#1F4E8C", "#7E9CC4", "#C3CEDA"
+BG, SURFACE, INK, INK_MUTED = "#F4FAFF", "#FFFFFF", "#00314F", "#2F6280"   # surface, surface-raised, ink, ink-muted
+COBALT, MIST, BORDER = "#006199", "#8ACFF8", "#B9D9EC"               # blue, sky, border
+SUN, MUTED_NIGHT = "#FFD444", "#A9CFE6"                                # sun; ink-muted on the night ground
 
 FS, LH = 14, 18           # grid font size and line height (px)
 CW = FS * 0.6             # JetBrains Mono advance is exactly 0.6em
@@ -31,7 +32,7 @@ WIDTH = int(COLS * CW + 56)
 X0, Y0 = 26, 32
 
 MONO = "'PKB Mono', ui-monospace, Menlo, Consolas, monospace"
-DISPLAY = "'PKB Garamond', 'Apple Garamond', Garamond, Georgia, serif"
+DISPLAY = "'PKB Grotesk', 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif"
 SERIF = "'PKB Lora', Georgia, serif"
 SANS = "'PKB Grotesk', 'Helvetica Neue', Arial, sans-serif"
 ASCII = "".join(chr(c) for c in range(32, 127)) + "·"
@@ -126,7 +127,7 @@ def wrap_svg(h, style, body, title, desc, fonts, light=False):
                   f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" fill="{BG}" stroke="{BORDER}"/>'
                   f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="12" fill="url(#grid)" opacity=".45"/>')
     else:
-        colors = f".p{{{{fill:{BG}}}}} .m{{{{fill:{MIST}}}}} .d{{{{fill:{INK_MUTED}}}}}"
+        colors = f".p{{{{fill:{BG}}}}} .m{{{{fill:{MIST}}}}} .d{{{{fill:{MUTED_NIGHT}}}}}"
         ground = f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" fill="{INK}"/>'
     colors = colors.replace("{{", "{").replace("}}", "}")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="t d" xml:space="preserve">
@@ -161,7 +162,7 @@ def stars(cv, n, avoid, seed, classes):
         r, c = rnd.randrange(1, cv.rows - 1), rnd.randrange(1, cv.cols - 1)
         if any(r0 <= r <= r1 and c0 <= c <= c1 for r0, c0, r1, c1 in avoid) or cv.g[r][c][0] != " ":
             continue
-        cv.put(r, c, rnd.choice("..+·*"), rnd.choice(classes))
+        cv.put(r, c, rnd.choice("..+·"), rnd.choice(classes))
         placed += 1
 
 
@@ -175,7 +176,7 @@ PORTRAIT_RAMP = " .:-=+*#%@"
 
 
 def portrait_svg(x, y, fs, dev_step):
-    """assets/portrait.txt printed like a cyanotype: shadows become navy / cobalt strokes."""
+    """assets/portrait.txt in ink, blue and sky strokes by tone."""
     lh = fs * 1.2
     lines = open(os.path.join(HERE, "portrait.txt"), encoding="utf-8").read().split("\n")
     tone = lambda ch: ("pa" if PORTRAIT_RAMP.index(ch) >= 6 else
@@ -201,7 +202,7 @@ def hero():
     ROWS, T = 26, 16.0
     a = Anim(T)
     cv = Canvas(ROWS)
-    frame(cv, "FIG. 01", " PAVAN  //  CYANOTYPE", 1)
+    frame(cv, "FIG. 01", " PAVAN", 1)
 
     # portrait: chalk strokes, developing top to bottom, a soft light sweeping over
     px, py = 46, 52
@@ -212,7 +213,7 @@ def hero():
 
     # name block, set in the brand's type
     tx = 424
-    name = (f'<text x="{tx}" y="118" style="font-family:{DISPLAY};font-weight:600;font-size:56px;'
+    name = (f'<text x="{tx}" y="118" style="font-family:{DISPLAY};font-weight:700;font-size:56px;'
             f'letter-spacing:-0.5px" class="p rise">Pavan Kumar Balijepalli</text>'
             f'<text x="{tx + 2}" y="158" style="font-family:{SERIF};font-style:italic;font-size:21px" '
             f'class="m rise r2">building things that think, ship, and hold up in production.</text>'
@@ -291,11 +292,10 @@ def hero():
 """
     used = "Pavan Kumar Balijepalli"
     fonts = [mono_face(),
-             font_face("PKB Garamond", "EBGaramond-SemiBold.woff2", used, 600),
              font_face("PKB Lora", "Lora-Italic.woff2",
                        "building things that think, ship, and hold up in production.", 400, "italic"),
              font_face("PKB Grotesk", "SpaceGrotesk-Medium.woff2",
-                       "Lead Data Scientist / AI Lead @ Cigna · 7+ yrs in AI/ML", 500)]
+                       used + "Lead Data Scientist / AI Lead @ Cigna · 7+ yrs in AI/ML", 500)]
     defs = (f'<defs><linearGradient id="sweep" x1="0" y1="0" x2="0" y2="1">'
             f'<stop offset="0" stop-color="{COBALT}" stop-opacity="0"/>'
             f'<stop offset="1" stop-color="{COBALT}" stop-opacity=".14"/></linearGradient></defs>')
@@ -303,7 +303,7 @@ def hero():
               f'height="16" fill="{COBALT}"/></g>')
     body = defs + portrait + "\n" + sweep + "\n" + name + "\n" + cv.svg() + "\n" + cursor
     return wrap_svg(H, style, body, "Pavan Kumar Balijepalli",
-                    "An ASCII self-portrait printed like a cyanotype, beside the name Pavan Kumar "
+                    "An ASCII self-portrait in blue, beside the name Pavan Kumar "
                     "Balijepalli, the line 'building things that think, ship, and hold up in production', "
                     "Lead Data Scientist / AI Lead at Cigna, 7+ years in AI/ML, and a terminal: shipping "
                     "agentic systems, studying M.Tech AIML at BITS Pilani, guest lecturing at BITS Pilani "
@@ -318,7 +318,7 @@ def brand():
 
     line1 = "AI/ML for people who feel like outsiders in AI."
     line2 = "be the mentor I never had."
-    text = (f'<text x="48" y="104" style="font-family:{DISPLAY};font-weight:600;font-size:48px" '
+    text = (f'<text x="48" y="104" style="font-family:{DISPLAY};font-weight:700;font-size:48px" '
             f'class="p">{BRAND}</text>'
             f'<text x="50" y="146" style="font-family:{SANS};font-size:19px" class="p">{escape(line1)}</text>'
             f'<text x="50" y="180" style="font-family:{SERIF};font-style:italic;font-size:19px" class="m">'
@@ -343,7 +343,7 @@ def brand():
         c += max(map(len, art))
     cv.put(ground, 79, "-" * (c - 79 + 1), "d")
     cv.put(ground + 1, 80, "a village, not an audience.", "d")
-    cv.put(1, 96, "*", "m tw0"); cv.put(1, 84, ".", "d tw1"); cv.put(2, 112, "+", "d tw2"); cv.put(1, 124, ".", "m tw3")
+    cv.put(1, 96, "+", "m tw0"); cv.put(1, 84, ".", "d tw1"); cv.put(2, 112, "+", "d tw2"); cv.put(1, 124, ".", "m tw3")
 
     H = ROWS * LH + 30
     style = f"""
@@ -353,130 +353,47 @@ def brand():
 {TWINKLE}
 """
     fonts = [mono_face(),
-             font_face("PKB Garamond", "EBGaramond-SemiBold.woff2", BRAND, 600),
              font_face("PKB Lora", "Lora-Italic.woff2", line2, 400, "italic"),
-             font_face("PKB Grotesk", "SpaceGrotesk-Regular.woff2", line1, 400)]
+             font_face("PKB Grotesk", "SpaceGrotesk-Medium.woff2", BRAND + line1, 500)]
     return wrap_svg(H, style, text + "\n" + cv.svg(), BRAND,
                     f"{BRAND}: {line1} {line2} A little ASCII village: a village, not an audience.", fonts)
 
 
 # ========================================================================== FOOTER
 def footer():
-    ROWS, COLS = 24, 138
-    cv = Canvas(ROWS, COLS)
-    waves = [Canvas(ROWS, COLS) for _ in range(4)]
-    boat = Canvas(ROWS, COLS)
-
-    cv.put(0, 0, "+--", "d"); cv.put(0, COLS - 3, "--+", "d")
-    cv.put(ROWS - 1, 0, "+--", "d"); cv.put(ROWS - 1, COLS - 3, "--+", "d")
-    cv.put(0, 5, "FIG. 03", "m"); cv.put(0, 13, "A CHART DRAWN AT SEA", "d")
-    cv.put(ROWS - 1, COLS - 40, BRAND, "m")
-    cv.put(ROWS - 1, COLS - 22, "// sheet 3 of 3", "d")
-
-    # compass rose
-    R0, C0 = 2, 6
-    rose = [
-        r"           N",
-        r"           .",
-        r"          /|\ ",
-        r"     .   / | \   .",
-        r"      './  |  \.'",
-        r"  W -----<-+->----- E",
-        r"      .'\  |  /'.",
-        r"     '   \ | /   '",
-        r"          \|/",
-        r"           '",
-        r"           S",
-    ]
-    cv.art(R0, C0, rose, "d")
-    for (r, c, ch) in [(0, 11, "N"), (5, 2, "W"), (5, 20, "E"), (10, 11, "S")]:
-        cv.put(R0 + r, C0 + c, ch, "m")
-    cv.put(R0 + 5, C0 + 11, "+", "p needle")
-    cv.put(R0 + 2, C0 + 11, "|", "p needle"); cv.put(R0 + 1, C0 + 11, ".", "p needle")
-    cv.put(R0 + 11, C0 + 24, "lat:  ", "d"); cv.put(R0 + 11, C0 + 30, "curiosity", "m")
-    cv.put(R0 + 12, C0 + 24, "long: ", "d"); cv.put(R0 + 12, C0 + 30, "consistency", "m")
-
-    # course plotted across the chart
-    cv.put(4, 36, "x  first video", "p")
-    cv.put(5, 39, "\"4 things I had to unlearn\"", "d")
-    def dotted(r0, c0, r1, c1):
-        n = max(1, (c1 - c0) // 2)
-        for i in range(n + 1):
-            cv.put(round(r0 + (r1 - r0) * i / n), c0 + 2 * i, ".", "d dash")
-    dotted(6, 40, 10, 54)       # first video -> boat
-    dotted(13, 74, 11, 82)      # boat -> the village
-    cv.put(11, 84, "x  the village", "p")
-    cv.put(12, 87, "not an audience", "d")
-    cv.put(3, 72, "~ here be hype ~", "d")
-    cv.put(4, 74, "(steer clear)", "d")
-
-    # lighthouse with a sweeping beam
-    LR, LC = 3, 116
-    house = [
-        r"     _/\_",
-        r"    |_  _|",
-        r"     |  |",
-        r"     |==|",
-        r"     |  |",
-        r"     |==|",
-        r"     |  |",
-        r"    /    \ ",
-        r"   /______\ ",
-    ]
-    cv.art(LR, LC, house, "p")
-    cv.put(LR + 1, LC + 6, "[]", "m lamp")
-    rays = [(-1, "- - - - - - - .'"), (0, "= = = = = = = = = ="), (1, "- - - - - - - '.")]
-    for k, (dr, ray) in enumerate(rays):
-        cv.put(LR + 1 + dr, LC + 4 - len(ray) + (0 if dr == 0 else 1), ray, f"m beam beam{k}")
-    # waves: 4 frames, each shifted, cycled
-    pattern = "~~  ~   ~~~   ~~    ~    ~~~  "
-    for f, wcv in enumerate(waves):
-        for i, rr in enumerate(range(16, 20)):
-            off = f * 2 * (1 if i % 2 == 0 else -1) + i * 5
-            s = (pattern * 10)[off % len(pattern):][: COLS - 4]
-            wcv.put(rr, 2, s, "m" if i % 2 == 0 else "d")
-
-    # boat (bobs)
-    bt = [
-        r"       |\ ",
-        r"       | \ ",
-        r"       |  \ ",
-        r"  _____|___\_",
-        r"  \  b  b  /",
-    ]
-    boat.art(11, 57, bt, "p", ["", "", "", "", "     m  m"], {"m": "m"})
-
-
-    W = int(COLS * CW + 56)
-    H = ROWS * LH + 40
-    style = f"""
-.p{{fill:{BG}}} .m{{fill:{MIST}}} .d{{fill:{INK_MUTED}}}
-.w0,.w1,.w2,.w3{{opacity:0;animation:wv 1.6s steps(1) infinite}}
-.w1{{animation-delay:.4s}} .w2{{animation-delay:.8s}} .w3{{animation-delay:1.2s}}
-@keyframes wv{{0%{{opacity:1}}25%,100%{{opacity:0}}}}
-.boat{{animation:bob 3.2s ease-in-out infinite}}
-@keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(5px)}}}}
-.lamp{{animation:lamp 2s ease-in-out infinite}}
-@keyframes lamp{{0%,100%{{fill:{MIST}}}50%{{fill:{BG}}}}}
-.beam{{animation:beam 2s ease-in-out infinite}} .beam1{{animation-delay:.2s}} .beam2{{animation-delay:.4s}}
-@keyframes beam{{0%,100%{{fill-opacity:.1}}45%{{fill-opacity:1}}}}
-.needle{{animation:needle 2.8s ease-in-out infinite}}
-@keyframes needle{{0%,100%{{fill:{BG}}}50%{{fill:{MIST}}}}}
-.dash{{animation:dash 2.4s linear infinite}}
-@keyframes dash{{0%,100%{{fill-opacity:.4}}50%{{fill-opacity:1}}}}
-"""
-    body = cv.svg(26, 32)
-    for f, wcv in enumerate(waves):
-        body += f'\n<g class="w{f}">{wcv.svg(26, 32)}</g>'
-    body += f'\n<g class="boat">{boat.svg(26, 32)}</g>'
-    motto = "analog in a digital life."
-    body += (f'\n<text x="76" y="412" style="font-family:{SERIF};font-style:italic;font-size:20px" '
-             f'class="p">{motto}</text>')
-    fonts = [mono_face(), font_face("PKB Lora", "Lora-Italic.woff2", motto, 400, "italic")]
-    return wrap_svg(H, style, body, "A chart drawn at sea",
-                    "Animated ASCII sea chart: compass rose, a lighthouse with a sweeping beam, "
-                    "a bobbing boat on scrolling waves, sailing from 'first video' to 'the village'. "
-                    "Analog in a digital life.", fonts)
+    """The roadmap: step dots filling in one at a time (design system StepDots), no water imagery."""
+    ROWS = 12
+    cv = Canvas(ROWS)
+    frame(cv, "FIG. 03", " THE ROADMAP", 3)
+    stops = ["first video", "build first", "ten minutes a day", "the village"]
+    n, T = len(stops), 10.0
+    x0, x1, y = 90, WIDTH - 150, 112
+    step = (x1 - x0) / (n - 1)
+    css, dots = [], [f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="{MUTED_NIGHT}" stroke-width="2" stroke-dasharray="2 8"/>']
+    for i, label in enumerate(stops):
+        x = x0 + i * step
+        on, off = i / n * 100, (i + 1) / n * 100 if i < n - 1 else 100
+        css.append(f".now{i}{{animation:now{i} {T}s steps(1) infinite}}"
+                   f"@keyframes now{i}{{0%{{opacity:0}}{on:.1f}%{{opacity:1}}{off:.1f}%,100%{{opacity:0}}}}")
+        css.append(f".done{i}{{animation:done{i} {T}s steps(1) infinite}}"
+                   f"@keyframes done{i}{{0%{{opacity:0}}{off:.1f}%{{opacity:1}}}}")
+        dots.append(f'<circle cx="{x:.0f}" cy="{y}" r="9" fill="{INK}" stroke="{BG}" stroke-width="2"/>'
+                    f'<circle class="done{i}" cx="{x:.0f}" cy="{y}" r="9" fill="{MIST}" stroke="{MIST}" stroke-width="2"/>'
+                    f'<circle class="now{i}" cx="{x:.0f}" cy="{y}" r="13" fill="{SUN}" stroke="{BG}" stroke-width="2"/>'
+                    f'<text x="{x:.0f}" y="{y + 44}" text-anchor="middle" style="font-family:{SANS};font-weight:500;font-size:18px" class="p">{escape(label)}</text>')
+    # still frame for reduced motion: earlier stops done, one current, the last still to come
+    still = n - 2
+    css.append("@media (prefers-reduced-motion: reduce){"
+               + "".join(f".now{i}{{opacity:{int(i == still)}!important}}.done{i}{{opacity:{int(i < still)}!important}}"
+                         for i in range(n)) + "}")
+    motto = "Learn AI without the panic."
+    body = (cv.svg() + "\n" + "\n".join(dots) +
+            f'\n<text x="48" y="{ROWS * LH - 2}" style="font-family:{SERIF};font-style:italic;font-size:20px" class="m">{motto}</text>')
+    fonts = [mono_face(), font_face("PKB Lora", "Lora-Italic.woff2", motto, 400, "italic"),
+             font_face("PKB Grotesk", "SpaceGrotesk-Medium.woff2", "".join(stops), 500)]
+    return wrap_svg(ROWS * LH + 30, "\n".join(css), body, "The roadmap",
+                    "A roadmap of step dots filling in one at a time: first video, build first, ten minutes a day, "
+                    "the village. Learn AI without the panic.", fonts)
 
 
 if __name__ == "__main__":
